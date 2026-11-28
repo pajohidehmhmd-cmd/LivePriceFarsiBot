@@ -8,6 +8,7 @@ import httpx
 from dotenv import load_dotenv
 from aiogram import Bot
 from aiogram.enums import ParseMode
+from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 
 load_dotenv()
 
@@ -18,6 +19,24 @@ load_dotenv()
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
 
 API_URL = "https://nerkhara.com/api/v1/latest.json"
+
+MAIN_CHANNEL_URL = "https://t.me/livepricefarsi"
+
+
+# =================================
+# CHANNELS BUTTON
+# =================================
+
+CHANNELS_BUTTON = InlineKeyboardMarkup(
+    inline_keyboard=[
+        [
+            InlineKeyboardButton(
+                text="Channels",
+                url=MAIN_CHANNEL_URL
+            )
+        ]
+    ]
+)
 
 
 # =================================
@@ -54,7 +73,7 @@ CHANNELS = {
     },
 
     "bitcoin": {
-        "username": "@bitcoinlivefarsi",
+        "username": "@bitcoinliveprice",
         "emoji": "🟠",
         "items": ["btc"],
         "hashtag": "#BTC",
@@ -76,13 +95,9 @@ CHANNELS = {
 PERSIAN_NAMES = {
 
     "coin-emami": "سکه امامی",
-
     "coin-bahar-azadi": "سکه تمام بهار آزادی",
-
     "coin-half": "نیم سکه",
-
     "coin-quarter": "ربع سکه",
-
     "coin-gram": "سکه گرمی",
 }
 
@@ -126,7 +141,6 @@ def get_currency(unit):
 def format_item(item, channel_key):
 
     item_id = item.get("id", "")
-
     price = item.get("price")
 
     if price is None:
@@ -139,9 +153,7 @@ def format_item(item, channel_key):
         )
         return None
 
-    # =================================
-    # DOLLAR CHANNEL
-    # =================================
+    # DOLLAR
 
     if channel_key == "dollar":
 
@@ -153,9 +165,7 @@ def format_item(item, channel_key):
             f"<b>{format_number(price)} {currency}</b>"
         )
 
-    # =================================
-    # GOLD CHANNEL
-    # =================================
+    # GOLD
 
     if channel_key == "gold":
 
@@ -164,9 +174,7 @@ def format_item(item, channel_key):
             f"<b>{format_number(price)} IRI</b>"
         )
 
-    # =================================
-    # COIN CHANNEL
-    # =================================
+    # COIN
 
     if channel_key == "coin":
 
@@ -184,9 +192,7 @@ def format_item(item, channel_key):
             f"{format_number(price)} {currency}"
         )
 
-    # =================================
-    # BITCOIN CHANNEL
-    # =================================
+    # BITCOIN
 
     if channel_key == "bitcoin":
 
@@ -194,9 +200,7 @@ def format_item(item, channel_key):
             f"<b>{format_number(price, 2)} USDT</b>"
         )
 
-    # =================================
-    # ETHEREUM CHANNEL
-    # =================================
+    # ETHEREUM
 
     if channel_key == "ethereum":
 
@@ -221,7 +225,6 @@ async def fetch_prices():
     ) as client:
 
         response = await client.get(API_URL)
-
         response.raise_for_status()
 
         data = response.json()
@@ -291,8 +294,6 @@ def build_message(channel_key, prices):
 
         body += "\n\n" + channel["hashtag"]
 
-    # Emoji + blank line before prices
-
     message = (
         channel["emoji"]
         + "\n\n"
@@ -319,7 +320,6 @@ async def publish_all():
     bot = Bot(token=BOT_TOKEN)
 
     successful = 0
-
     failed = []
 
     try:
@@ -338,6 +338,7 @@ async def publish_all():
                     text=message,
                     parse_mode=ParseMode.HTML,
                     disable_web_page_preview=True,
+                    reply_markup=CHANNELS_BUTTON,
                 )
 
                 successful += 1
