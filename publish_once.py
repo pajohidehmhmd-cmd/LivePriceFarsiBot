@@ -24,7 +24,7 @@ MAIN_CHANNEL_URL = "https://t.me/livepricefarsi"
 
 
 # =================================
-# CHANNELS BUTTON
+# CHANNEL BUTTON
 # =================================
 
 CHANNELS_BUTTON = InlineKeyboardMarkup(
@@ -73,7 +73,7 @@ CHANNELS = {
     },
 
     "bitcoin": {
-        "username": "@bitcoinliveprice",
+        "username": "@bitcoinlivepricefarsi",
         "emoji": "🟠",
         "items": ["btc"],
         "hashtag": "#BTC",
@@ -93,7 +93,6 @@ CHANNELS = {
 # =================================
 
 PERSIAN_NAMES = {
-
     "coin-emami": "سکه امامی",
     "coin-bahar-azadi": "سکه تمام بهار آزادی",
     "coin-half": "نیم سکه",
@@ -135,7 +134,7 @@ def get_currency(unit):
 
 
 # =================================
-# FORMAT INDIVIDUAL ITEMS
+# FORMAT ITEMS
 # =================================
 
 def format_item(item, channel_key):
@@ -153,8 +152,6 @@ def format_item(item, channel_key):
         )
         return None
 
-    # DOLLAR
-
     if channel_key == "dollar":
 
         currency = get_currency(
@@ -165,16 +162,12 @@ def format_item(item, channel_key):
             f"<b>{format_number(price)} {currency}</b>"
         )
 
-    # GOLD
-
     if channel_key == "gold":
 
         return (
             "<b>هر گرم طلای 18 عیار</b>\n\n"
             f"<b>{format_number(price)} IRI</b>"
         )
-
-    # COIN
 
     if channel_key == "coin":
 
@@ -192,17 +185,7 @@ def format_item(item, channel_key):
             f"{format_number(price)} {currency}"
         )
 
-    # BITCOIN
-
-    if channel_key == "bitcoin":
-
-        return (
-            f"<b>{format_number(price, 2)} USDT</b>"
-        )
-
-    # ETHEREUM
-
-    if channel_key == "ethereum":
+    if channel_key in ("bitcoin", "ethereum"):
 
         return (
             f"<b>{format_number(price, 2)} USDT</b>"
@@ -232,27 +215,20 @@ async def fetch_prices():
     items = data.get("items")
 
     if not isinstance(items, list) or not items:
-
         raise RuntimeError(
             "Invalid API response"
         )
 
-    prices = {
-
+    return {
         item["id"]: item
-
         for item in items
-
         if isinstance(item, dict)
         and item.get("id")
-
     }
-
-    return prices
 
 
 # =================================
-# BUILD TELEGRAM MESSAGE
+# BUILD MESSAGE
 # =================================
 
 def build_message(channel_key, prices):
@@ -266,12 +242,10 @@ def build_message(channel_key, prices):
         item = prices.get(item_id)
 
         if not item:
-
             logging.warning(
                 "Price not found: %s",
                 item_id
             )
-
             continue
 
         formatted = format_item(
@@ -283,7 +257,6 @@ def build_message(channel_key, prices):
             sections.append(formatted)
 
     if not sections:
-
         raise RuntimeError(
             f"No valid prices for {channel_key}"
         )
@@ -291,16 +264,9 @@ def build_message(channel_key, prices):
     body = "\n\n".join(sections)
 
     if channel["hashtag"]:
-
         body += "\n\n" + channel["hashtag"]
 
-    message = (
-        channel["emoji"]
-        + "\n\n"
-        + body
-    )
-
-    return message
+    return channel["emoji"] + "\n\n" + body
 
 
 # =================================
@@ -310,7 +276,6 @@ def build_message(channel_key, prices):
 async def publish_all():
 
     if not BOT_TOKEN:
-
         raise RuntimeError(
             "BOT_TOKEN is missing"
         )
@@ -364,13 +329,11 @@ async def publish_all():
         )
 
         if failed:
-
             raise RuntimeError(
                 f"Failed channels: {failed}"
             )
 
     finally:
-
         await bot.session.close()
 
 
@@ -399,5 +362,4 @@ async def main():
 
 
 if __name__ == "__main__":
-
     asyncio.run(main())
