@@ -26,23 +26,6 @@ API_URL = "https://nerkhara.com/api/v1/latest.json"
 
 CHANNELS = {
 
-    "mother": {
-        "username": "@livepricefarsi",
-        "emoji": "📊",
-        "items": [
-            "usd",
-            "gold-18k",
-            "coin-emami",
-            "coin-bahar-azadi",
-            "coin-half",
-            "coin-quarter",
-            "coin-gram",
-            "btc",
-            "eth",
-        ],
-        "hashtag": None,
-    },
-
     "dollar": {
         "username": "@dollarliveprice",
         "emoji": "💵",
@@ -52,7 +35,7 @@ CHANNELS = {
 
     "gold": {
         "username": "@goldlivepricefarsi",
-        "emoji": "🥇",
+        "emoji": "🟡",
         "items": ["gold-18k"],
         "hashtag": "#GOLD",
     },
@@ -92,10 +75,6 @@ CHANNELS = {
 
 PERSIAN_NAMES = {
 
-    "usd": "دلار",
-
-    "gold-18k": "هر گرم طلای 18 عیار",
-
     "coin-emami": "سکه امامی",
 
     "coin-bahar-azadi": "سکه تمام بهار آزادی",
@@ -105,10 +84,6 @@ PERSIAN_NAMES = {
     "coin-quarter": "ربع سکه",
 
     "coin-gram": "سکه گرمی",
-
-    "btc": "بیت‌کوین",
-
-    "eth": "اتریوم",
 }
 
 
@@ -165,45 +140,6 @@ def format_item(item, channel_key):
         return None
 
     # =================================
-    # MOTHER CHANNEL
-    # =================================
-
-    if channel_key == "mother":
-
-        name = PERSIAN_NAMES.get(item_id)
-
-        if not name:
-            return None
-
-        # Bitcoin and Ethereum:
-        # Both USDT and IRI in mother channel
-
-        if item_id in ("btc", "eth"):
-
-            lines = [
-                f"<b>{name}</b>",
-                f"{format_number(price, 2)} USDT",
-            ]
-
-            price_irt = item.get("price_irt")
-
-            if price_irt is not None:
-                lines.append(
-                    f"{format_number(price_irt)} IRI"
-                )
-
-            return "\n\n".join(lines)
-
-        currency = get_currency(
-            item.get("unit")
-        )
-
-        return (
-            f"<b>{name}</b>\n\n"
-            f"{format_number(price)} {currency}"
-        )
-
-    # =================================
     # DOLLAR CHANNEL
     # =================================
 
@@ -239,18 +175,30 @@ def format_item(item, channel_key):
         if not name:
             return None
 
+        currency = get_currency(
+            item.get("unit")
+        )
+
         return (
-            f"<b>{name}: "
-            f"{format_number(price)} IRI</b>"
+            f"<b>{name}</b>\n"
+            f"{format_number(price)} {currency}"
         )
 
     # =================================
-    # BITCOIN AND ETHEREUM CHANNELS
+    # BITCOIN CHANNEL
     # =================================
 
-    if channel_key in ("bitcoin", "ethereum"):
+    if channel_key == "bitcoin":
 
-        # Only USDT in individual channels
+        return (
+            f"<b>{format_number(price, 2)} USDT</b>"
+        )
+
+    # =================================
+    # ETHEREUM CHANNEL
+    # =================================
+
+    if channel_key == "ethereum":
 
         return (
             f"<b>{format_number(price, 2)} USDT</b>"
@@ -281,15 +229,20 @@ async def fetch_prices():
     items = data.get("items")
 
     if not isinstance(items, list) or not items:
+
         raise RuntimeError(
             "Invalid API response"
         )
 
     prices = {
+
         item["id"]: item
+
         for item in items
+
         if isinstance(item, dict)
         and item.get("id")
+
     }
 
     return prices
@@ -332,17 +285,13 @@ def build_message(channel_key, prices):
             f"No valid prices for {channel_key}"
         )
 
-    # Join all price sections
-
     body = "\n\n".join(sections)
-
-    # Add hashtag
 
     if channel["hashtag"]:
 
         body += "\n\n" + channel["hashtag"]
 
-    # Emoji on first line + actual blank line
+    # Emoji + blank line before prices
 
     message = (
         channel["emoji"]
@@ -410,7 +359,7 @@ async def publish_all():
                 )
 
         print(
-            f"Successful channels: {successful}/6"
+            f"Successful channels: {successful}/5"
         )
 
         if failed:
@@ -444,7 +393,7 @@ async def main():
     await publish_all()
 
     print(
-        "All six channels updated successfully."
+        "All five price channels updated successfully."
     )
 
 
