@@ -61,7 +61,7 @@ CHANNELS = {
 
     "coin": {
         "username": "@coinlivefarsi",
-        "emoji": "🪙",
+        "emoji": "🟡",
         "items": [
             "coin-emami",
             "coin-bahar-azadi",
@@ -73,7 +73,7 @@ CHANNELS = {
     },
 
     "bitcoin": {
-        "username": "@bitcoinlivefarsi",
+        "username": "@bitcoinlivepricefarsi",
         "emoji": "🟠",
         "items": ["btc"],
         "hashtag": "#BTC",
@@ -93,10 +93,15 @@ CHANNELS = {
 # =================================
 
 PERSIAN_NAMES = {
+
     "coin-emami": "سکه امامی",
+
     "coin-bahar-azadi": "سکه تمام بهار آزادی",
+
     "coin-half": "نیم سکه",
+
     "coin-quarter": "ربع سکه",
+
     "coin-gram": "سکه گرمی",
 }
 
@@ -140,6 +145,7 @@ def get_currency(unit):
 def format_item(item, channel_key):
 
     item_id = item.get("id", "")
+
     price = item.get("price")
 
     if price is None:
@@ -152,6 +158,8 @@ def format_item(item, channel_key):
         )
         return None
 
+    # DOLLAR
+
     if channel_key == "dollar":
 
         currency = get_currency(
@@ -162,12 +170,16 @@ def format_item(item, channel_key):
             f"<b>{format_number(price)} {currency}</b>"
         )
 
+    # GOLD
+
     if channel_key == "gold":
 
         return (
             "<b>هر گرم طلای 18 عیار</b>\n\n"
             f"<b>{format_number(price)} IRI</b>"
         )
+
+    # COIN
 
     if channel_key == "coin":
 
@@ -184,6 +196,8 @@ def format_item(item, channel_key):
             f"<b>{name}</b>\n"
             f"{format_number(price)} {currency}"
         )
+
+    # BITCOIN & ETHEREUM
 
     if channel_key in ("bitcoin", "ethereum"):
 
@@ -208,6 +222,7 @@ async def fetch_prices():
     ) as client:
 
         response = await client.get(API_URL)
+
         response.raise_for_status()
 
         data = response.json()
@@ -215,15 +230,20 @@ async def fetch_prices():
     items = data.get("items")
 
     if not isinstance(items, list) or not items:
+
         raise RuntimeError(
             "Invalid API response"
         )
 
     return {
+
         item["id"]: item
+
         for item in items
+
         if isinstance(item, dict)
         and item.get("id")
+
     }
 
 
@@ -242,10 +262,12 @@ def build_message(channel_key, prices):
         item = prices.get(item_id)
 
         if not item:
+
             logging.warning(
                 "Price not found: %s",
                 item_id
             )
+
             continue
 
         formatted = format_item(
@@ -257,6 +279,7 @@ def build_message(channel_key, prices):
             sections.append(formatted)
 
     if not sections:
+
         raise RuntimeError(
             f"No valid prices for {channel_key}"
         )
@@ -264,9 +287,16 @@ def build_message(channel_key, prices):
     body = "\n\n".join(sections)
 
     if channel["hashtag"]:
+
         body += "\n\n" + channel["hashtag"]
 
-    return channel["emoji"] + "\n\n" + body
+    message = (
+        channel["emoji"]
+        + "\n\n"
+        + body
+    )
+
+    return message
 
 
 # =================================
@@ -276,6 +306,7 @@ def build_message(channel_key, prices):
 async def publish_all():
 
     if not BOT_TOKEN:
+
         raise RuntimeError(
             "BOT_TOKEN is missing"
         )
@@ -285,6 +316,7 @@ async def publish_all():
     bot = Bot(token=BOT_TOKEN)
 
     successful = 0
+
     failed = []
 
     try:
@@ -329,11 +361,13 @@ async def publish_all():
         )
 
         if failed:
+
             raise RuntimeError(
                 f"Failed channels: {failed}"
             )
 
     finally:
+
         await bot.session.close()
 
 
@@ -362,4 +396,5 @@ async def main():
 
 
 if __name__ == "__main__":
+
     asyncio.run(main())
