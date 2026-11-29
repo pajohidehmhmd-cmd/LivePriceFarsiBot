@@ -73,7 +73,7 @@ CHANNELS = {
     },
 
     "bitcoin": {
-        "username": "@bitcoinlivepricefarsi",
+        "username": "@bitcoinlivefarsi",
         "emoji": "🟠",
         "items": ["btc"],
         "hashtag": "#BTC",
