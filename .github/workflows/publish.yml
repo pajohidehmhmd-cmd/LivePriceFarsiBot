@@ -1,4 +1,3 @@
-
 name: Publish Live Prices
 
 on:
@@ -9,6 +8,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: publish-prices
+  cancel-in-progress: false
 
 jobs:
   publish:
