@@ -1,4 +1,3 @@
-
 import asyncio
 import logging
 import os
@@ -301,6 +300,7 @@ async def publish_all():
                     text=message,
                     parse_mode=ParseMode.HTML,
                     disable_web_page_preview=True,
+                    disable_notification=True,
                     reply_markup=CHANNELS_BUTTON,
                 )
 
